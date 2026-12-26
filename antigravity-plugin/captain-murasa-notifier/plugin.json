@@ -1,0 +1,7 @@
+{
+  "name": "captain-murasa-notifier",
+  "displayName": "Captain Murasa Notifier",
+  "version": "1.0.0",
+  "description": "Lightweight companion hook plugin that sends Antigravity status updates (permission prompts, questions, working, job done, errors) to the Captain Murasa desktop widget.",
+  "logo": "assets/logo.png"
+}

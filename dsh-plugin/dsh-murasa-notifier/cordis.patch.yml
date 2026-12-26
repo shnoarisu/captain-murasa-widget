@@ -1,0 +1,5 @@
+# dsh-murasa-notifier bundle patch.
+# Mounts the host-side Captain Murasa widget bridge in the DSH Cordis loader graph.
+- insert:
+    - id: murasa-notifier
+      name: dsh-murasa-notifier

@@ -1,0 +1,62 @@
+{
+  "name": "captain-murasa-widget",
+  "productName": "Captain Murasa",
+  "version": "1.2.0",
+  "description": "Captain Murasa desktop notifications for Codex, Antigravity and DeepSeek Harness.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "install-codex": "node codex-plugin/setup.cjs",
+    "uninstall-codex": "node codex-plugin/setup.cjs --remove",
+    "build:pet": "electron scripts/build-pet.cjs",
+    "test:codex": "node --test test/codex.test.cjs",
+    "test": "npm run test:codex && npm run test:dsh",
+    "install-plugin": "node scripts/install-plugin.mjs",
+    "install-dsh": "node scripts/install-dsh-plugin.mjs",
+    "test:dsh": "node dsh-plugin/dsh-murasa-notifier/test/bridge.test.mjs",
+    "dist:mac": "electron-builder --mac",
+    "dist:win": "electron-builder --win",
+    "dist:all": "electron-builder -mw"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.captainmurasa.antigravity.widget",
+    "productName": "Captain Murasa",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer.html",
+      "renderer.js",
+      "assets/**/*",
+      "codex-plugin/*.cjs",
+      "antigravity-plugin/**/*",
+      "dsh-plugin/**/*",
+      "scripts/**/*"
+    ],
+    "mac": {
+      "icon": "assets/icon.png",
+      "category": "public.app-category.productivity",
+      "target": [
+        { "target": "dmg", "arch": ["arm64", "x64"] },
+        { "target": "zip", "arch": ["arm64", "x64"] }
+      ]
+    },
+    "win": {
+      "icon": "assets/icon.png",
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}

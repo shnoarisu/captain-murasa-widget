@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Captain Murasa Desktop Widget</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .widget-root {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 8px 10px 6px;
+      position: relative;
+    }
+
+    /* Nautical Touhou Speech Bubble */
+    .bubble-slot {
+      width: 100%;
+      min-height: 78px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 6px;
+      pointer-events: none;
+    }
+
+    .speech-bubble {
+      position: relative;
+      max-width: 96%;
+      padding: 9px 13px;
+      border-radius: 14px;
+      background: rgba(11, 24, 37, 0.92);
+      border: 1.5px solid rgba(61, 214, 200, 0.55);
+      box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.45),
+        0 0 14px rgba(61, 214, 200, 0.22);
+      color: #e6f1f5;
+      text-align: center;
+      pointer-events: auto;
+      -webkit-app-region: no-drag;
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(10px) scale(0.92);
+      transition: opacity 0.22s ease, transform 0.26s cubic-bezier(0.22, 1.25, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .speech-bubble.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .speech-bubble::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -7px;
+      transform: translateX(-50%) rotate(45deg);
+      width: 12px;
+      height: 12px;
+      background: rgba(11, 24, 37, 0.94);
+      border-right: 1.5px solid rgba(61, 214, 200, 0.55);
+      border-bottom: 1.5px solid rgba(61, 214, 200, 0.55);
+    }
+
+    /* State accents */
+    .speech-bubble.state-permission {
+      border-color: rgba(234, 184, 92, 0.92);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48), 0 0 18px rgba(234, 184, 92, 0.35);
+      animation: permPulse 1.6s ease-in-out infinite;
+    }
+    .speech-bubble.state-permission::after {
+      border-right-color: rgba(234, 184, 92, 0.92);
+      border-bottom-color: rgba(234, 184, 92, 0.92);
+    }
+
+    .speech-bubble.state-done {
+      border-color: rgba(82, 214, 155, 0.88);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 18px rgba(82, 214, 155, 0.30);
+    }
+    .speech-bubble.state-done::after {
+      border-right-color: rgba(82, 214, 155, 0.88);
+      border-bottom-color: rgba(82, 214, 155, 0.88);
+    }
+
+    .speech-bubble.state-error {
+      border-color: rgba(242, 107, 107, 0.9);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48), 0 0 18px rgba(242, 107, 107, 0.32);
+    }
+    .speech-bubble.state-error::after {
+      border-right-color: rgba(242, 107, 107, 0.9);
+      border-bottom-color: rgba(242, 107, 107, 0.9);
+    }
+
+    @keyframes permPulse {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-2px) scale(1.025); }
+    }
+
+    .bubble-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: #3dd6c8;
+      box-shadow: 0 0 8px #3dd6c8;
+    }
+    .state-permission .status-dot { background: #eab85c; box-shadow: 0 0 8px #eab85c; }
+    .state-done .status-dot       { background: #52d69b; box-shadow: 0 0 8px #52d69b; }
+    .state-error .status-dot      { background: #f26b6b; box-shadow: 0 0 8px #f26b6b; }
+
+    .bubble-source {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #6ce4d8;
+      opacity: 0.88;
+      margin-bottom: 2px;
+      line-height: 1.1;
+    }
+    .state-permission .bubble-source { color: #f5cd79; }
+    .state-done .bubble-source       { color: #72e6b0; }
+    .state-error .bubble-source      { color: #ff9494; }
+
+    .bubble-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      line-height: 1.25;
+      color: #f0f8fb;
+    }
+
+    .bubble-detail {
+      margin-top: 3px;
+      font-size: 10.5px;
+      line-height: 1.25;
+      color: #9ec0d4;
+      max-width: 210px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Compact responsive bubble for Mini & Tiny sizes */
+    @media (max-width: 185px) {
+      .widget-root { padding: 4px 5px 4px; }
+      .bubble-slot { min-height: 54px; padding-bottom: 5px; }
+      .speech-bubble {
+        padding: 6px 8px;
+        border-radius: 10px;
+      }
+      .speech-bubble::after {
+        width: 9px;
+        height: 9px;
+        bottom: -5px;
+      }
+      .status-dot { width: 6px; height: 6px; }
+      .bubble-source { font-size: 8px; margin-bottom: 1px; }
+      .bubble-title { font-size: 11px; line-height: 1.2; }
+      .bubble-detail { font-size: 9.5px; max-width: 136px; }
+    }
+    @media (max-width: 145px) {
+      .bubble-slot { min-height: 44px; padding-bottom: 4px; }
+      .speech-bubble { padding: 5px 7px; border-radius: 9px; }
+      .bubble-source { display: none !important; }
+      .bubble-title { font-size: 10px; }
+      .bubble-detail { display: none !important; }
+    }
+
+    /* Draggable Murasa Canvas Stage */
+    .stage-wrap {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      -webkit-app-region: drag;
+      cursor: grab;
+      position: relative;
+    }
+
+    canvas#murasa {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="widget-root" id="widgetRoot">
+    <div class="bubble-slot">
+      <div id="bubble" class="speech-bubble" title="Click to dismiss">
+        <div id="bubbleSource" class="bubble-source" style="display:none;"></div>
+        <div class="bubble-row">
+          <span class="status-dot"></span>
+          <span id="bubbleTitle" class="bubble-title"></span>
+        </div>
+        <div id="bubbleDetail" class="bubble-detail" style="display:none;"></div>
+      </div>
+    </div>
+
+    <div class="stage-wrap" id="stageWrap">
+      <canvas id="murasa"></canvas>
+    </div>
+  </div>
+  <script src="renderer.js"></script>
+</body>
+</html>
