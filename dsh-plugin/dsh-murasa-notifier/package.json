@@ -3,8 +3,7 @@
   "version": "1.0.0",
   "description": "DeepSeek Harness host-side Cordis plugin that drives the Captain Murasa desktop companion widget on turn start/end, approvals, user questions, and errors.",
   "title": {
-    "en": "Captain Murasa Notifier",
-    "zh": "村纱船长桌宠通知桥接"
+    "en": "Captain Murasa Notifier"
   },
   "keywords": [
     "deepseek-harness",

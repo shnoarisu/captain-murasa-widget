@@ -9,12 +9,29 @@ const {notify,update}=require('../codex-plugin/notify.cjs');
 const {configure}=require('../codex-plugin/setup.cjs');
 
 function temp(t) {
-  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'村纱 test-'));
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'Murasa Caf\u00e9 test-'));
   t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
   return dir;
 }
 const sample=(name,props={})=>({session_id:'thread A',turn_id:'turn A',hook_event_name:name,...props});
 const transition=(event,prev,more)=>update(sample(event,more),prev,Date.now());
+
+test('Codex notifications and pet metadata use English',()=>{
+  const labels = [
+    ['UserPromptSubmit', {}, 'Setting sail…'],
+    ['PermissionRequest', {tool_name:'Bash'}, 'Approval needed'],
+    ['PreToolUse', {tool_name:'request_user_input'}, 'Quick question!'],
+    ['PostModelRequest', {status:'failed'}, 'Request failed'],
+    ['Stop', {}, 'Turn complete!'],
+    ['Interrupt', {}, 'Paused']
+  ];
+  for (const [event, fields, label] of labels) {
+    const status = transition(event, null, fields);
+    assert.equal(status.message, label);
+    assert.doesNotMatch(status.detail, /\p{Script=Han}/u);
+  }
+  assert.equal(require('../codex-pet/captain-murasa/pet.json').displayName, 'Captain Murasa');
+});
 
 test('A real permission request is sticky. An unrelated tool cannot clear it',()=>{
   const start=transition('UserPromptSubmit');

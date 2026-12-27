@@ -1,5 +1,6 @@
 const { app, BrowserWindow, Tray, Menu, nativeImage, screen, ipcMain, shell, dialog } = require('electron');
 const { configure } = require('./codex-plugin/setup.cjs');
+const releaseTag = 'v' + require('./package.json').version.split('.')[0];
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -314,15 +315,15 @@ async function configureCodex(install) {
   try {
     const result = configure(install);
     await dialog.showMessageBox({
-      type: 'info', title: '村纱水蜜 · Codex',
-      message: install ? '已添加本地通知命令' : '已移除村纱的 Codex 通知命令',
+      type: 'info', title: 'Captain Murasa · Codex',
+      message: install ? 'Codex notifications installed' : 'Codex notifications removed',
       detail: (install
-        ? '请在 Codex 设置 → Hooks 或命令行 /hooks 中审核并信任村纱的命令，再打开新对话。'
-        : '重新打开 Codex 后生效。') + '\n\n' + result.file +
-        (result.backup ? '\n备份位于 ' + result.backup : '')
+        ? 'Review the Captain Murasa commands in Settings > Hooks or run /hooks in the Codex CLI. Trust the commands, then start a new chat.'
+        : 'Restart Codex to apply the change.') + '\n\n' + result.file +
+        (result.backup ? '\nBackup saved to ' + result.backup : '')
     });
   } catch (e) {
-    dialog.showErrorBox('Codex 通知配置失败', String(e.message || e));
+    dialog.showErrorBox('Could not configure Codex notifications', String(e.message || e));
   }
 }
 
@@ -336,7 +337,7 @@ function buildContextMenu() {
     error: 'Error',
   };
   return Menu.buildFromTemplate([
-    { label: `Captain Murasa · ${stateLabels[lastStatus.state] || lastStatus.state}`, enabled: false },
+    { label: `Captain Murasa ${releaseTag} · ${stateLabels[lastStatus.state] || lastStatus.state}`, enabled: false },
     {
       label: 'Bring to Front',
       click: () => {
@@ -348,13 +349,13 @@ function buildContextMenu() {
     },
     { type: 'separator' },
     {
-      label: 'Codex 通知',
+      label: 'Codex Notifications',
       submenu: [
-        {label:'安装或更新通知', click: () => configureCodex(true)},
-        {label:'移除通知', click: () => configureCodex(false)},
+        {label:'Install or Update Notifications', click: () => configureCodex(true)},
+        {label:'Remove Notifications', click: () => configureCodex(false)},
         {type:'separator'},
-        {label:'测试完成提醒',click: () => pushStatus({
-          source:'Codex',state:'done',message:'本轮已完成',sticky:false,
+        {label:'Test Completion Alert',click: () => pushStatus({
+          source:'Codex',state:'done',message:'Turn complete!',sticky:false,
           bubbleDurationMs:5000,timestamp:Date.now()
         })},
       ],
@@ -569,7 +570,7 @@ function createTray() {
     icon = icon.resize({ width: 18, height: 18 });
   }
   tray = new Tray(icon);
-  tray.setToolTip('村纱水蜜 · Codex / Antigravity / DeepSeek Harness');
+  tray.setToolTip(`Captain Murasa ${releaseTag} · Codex / Antigravity / DeepSeek Harness`);
   rebuildTrayMenu();
   tray.on('click', () => {
     if (mainWindow && !mainWindow.isDestroyed()) {

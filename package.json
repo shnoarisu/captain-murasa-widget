@@ -1,7 +1,7 @@
 {
   "name": "captain-murasa-widget",
   "productName": "Captain Murasa",
-  "version": "1.2.0",
+  "version": "2712.0.0",
   "description": "Captain Murasa desktop notifications for Codex, Antigravity and DeepSeek Harness.",
   "main": "main.js",
   "scripts": {
@@ -43,20 +43,49 @@
       "icon": "assets/icon.png",
       "category": "public.app-category.productivity",
       "target": [
-        { "target": "dmg", "arch": ["arm64", "x64"] },
-        { "target": "zip", "arch": ["arm64", "x64"] }
-      ]
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Captain-Murasa-v2712-mac-${arch}.${ext}"
     },
     "win": {
       "icon": "assets/icon.png",
       "target": [
-        { "target": "nsis", "arch": ["x64"] },
-        { "target": "portable", "arch": ["x64"] }
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
       ]
     },
     "nsis": {
+      "multiLanguageInstaller": false,
+      "installerLanguages": ["en_US"],
       "oneClick": false,
-      "allowToChangeInstallationDirectory": true
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Captain-Murasa-v2712-setup-x64.exe"
+    },
+    "portable": {
+      "artifactName": "Captain-Murasa-v2712-win-x64.exe"
     }
   }
 }

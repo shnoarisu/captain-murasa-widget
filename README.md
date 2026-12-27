@@ -1,86 +1,77 @@
-# 村纱水蜜 · Captain Murasa for Codex
+# Captain Murasa for Codex
 
-![村纱水蜜在打盹、掌舵、等你回复、检查和庆祝](docs/murasa-preview.gif)
+Captain Murasa naps on her anchor between turns, takes the helm while Codex works, and raises a question mark when she needs your attention.
 
-## Codex 内置宠物
+![Captain Murasa napping, working, waiting, reviewing, and celebrating](docs/murasa-preview.gif)
 
-把 [captain-murasa](codex-pet/captain-murasa) 整个文件夹复制到 `$CODEX_HOME/pets/`。未设置 `CODEX_HOME` 时，Windows 使用 `%USERPROFILE%\.codex\pets\`，macOS 使用 `~/.codex/pets/`。确认目录结构为 `pets/captain-murasa/pet.json` 和同目录的 `spritesheet.webp`，然后在 Codex 桌面版的宠物选择器中选择 **村纱水蜜**。如果尚未显示，重启 Codex 后再看。
+## Choose a download
 
-内置版只需要两个文件。9 组动作由 Codex 切换，包括抱锚打盹、左右踏浪、挥手、跳跃、失败、等待、掌舵与检查。它不需要 Node.js、独立进程或通知钩子。移除时切回其他宠物，再移走此文件夹。
-
-## 可选的独立桌宠
-
-需要常驻悬浮窗、中文气泡或提示音时使用。两种模式可以分别使用，同时启用会显示两只村纱。
-
-1. Windows x64 可直接启动便携版。使用源码时，先安装 Node.js 22 或 24，在项目根目录运行 `npm ci` 和 `npm start`。
-2. 确认系统能找到 Node.js 18 或更高版本的 `node`，在托盘图标右键菜单选 **Codex 通知 → 安装或更新通知**。源码也可运行 `npm run install-codex`。如果只想预览气泡，直接点 **测试完成提醒**。
-3. 在 Codex 桌面端的 **设置 → Hooks** 或 CLI 的 `/hooks` 中审核并信任指向 `hooks/captain-murasa/notify.cjs` 的命令。按需重启 Codex 并新开本地对话。只有审核通过且客户端支持的事件才会生效。
-4. 取消通知时，选 **Codex 通知 → 移除通知** 或运行 `npm run uninstall-codex`，再重启 Codex。退出桌宠仅关闭悬浮窗。移除通知不会卸载内置宠物。
-
-| 事件 | 桌宠反应 |
+| [Release v2712](https://github.com/shnoarisu/captain-murasa-widget/releases/tag/v2712) | What you get |
 | --- | --- |
-| UserPromptSubmit | 醒来并提示出航 |
-| PermissionRequest | 显示审批提示。审批仍在 Codex 内进行 |
-| PreToolUse | 仅匹配提问工具。异步提问短暂显示，普通提问持续显示 |
-| PostToolUse | 匹配的工具返回后收起等待提示 |
-| PostModelRequest | 标注单次请求失败，后续请求成功后恢复工作 |
-| Stop | 提示本轮完成，随后休息 |
-| Interrupt、SessionEnd | 暂停或清理未结束的会话状态 |
+| [Codex pet](https://github.com/shnoarisu/captain-murasa-widget/releases/download/v2712/Captain-Murasa-v2712-codex-pet.zip) | Nine animations in the Codex desktop pet picker. No separate app or hooks needed. |
+| [Windows x64 portable widget](https://github.com/shnoarisu/captain-murasa-widget/releases/download/v2712/Captain-Murasa-v2712-win-x64.exe) | A floating desktop companion with English notifications, an optional chime, and a tray menu. The executable is unsigned. |
 
-实际表现取决于客户端上报的事件。例如 CLI 0.144.5 只能识别上表的前四项与 Stop。普通文本中的问句不会触发工具提醒。没有收到后续事件时，等待和工作状态最多保留 20 分钟。结束提示表示本轮回复已经结束。通知程序不验证工作结果。
+You can use either version independently. Running both shows two captains.
 
-安装器把命令合并进 `$CODEX_HOME/hooks.json`，修改已有文件时保留同目录的时间戳备份。它不修改 `config.toml`、`notify` 和信任设置。通知命令从标准输入读事件，只把状态、时间、固定文案和散列后的标识写入 `~/.gemini/murasa-widget/sources/codex-*.json`。不会保存提示词、回复、命令内容或工作目录，不访问网络，也不替用户批准操作。每个匹配事件会启动一个短时 Node.js 进程。
+## Install the Codex pet
 
-## 验证和重新生成
+1. Extract the ZIP. Copy the entire `captain-murasa` folder into `%USERPROFILE%\.codex\pets\` on Windows or `~/.codex/pets/` on macOS. If you use a custom `CODEX_HOME`, place the folder in its `pets` directory.
+2. Check that `captain-murasa/pet.json` and `captain-murasa/spritesheet.webp` are side by side.
+3. Select **Captain Murasa** in the Codex pet picker. Restart Codex if the name has not refreshed.
 
-- `npm test` 运行 Codex 与 DeepSeek Harness 的离线测试。测试使用临时目录。
-- `npm run build:pet` 用原包内的分层素材重新渲染 1536 × 1872 的 WebP，逐格验证 57 个动作帧、边界和 15 个透明空格，更新项目中的 `codex-pet/`。不会修改本机宠物目录。
-- 参考 [Codex Hooks](https://learn.chatgpt.com/docs/hooks)、[宠物文件结构](https://github.com/openai/skills/blob/main/skills/.curated/hatch-pet/references/codex-pet-contract.md) 和 [动画帧布局](https://github.com/openai/skills/blob/main/skills/.curated/hatch-pet/references/animation-rows.md)。
+To update an older pet, replace the files in the same folder. To remove it, select another pet and move the folder out of `pets`.
 
-人物分层、原始动画和桌宠基础代码来自提供的 Captain Murasa Widget 1.1.0。该版本新增 Codex 适配。原素材的权利归各自权利人所有。
+## Set up the standalone widget
 
-## Antigravity and DeepSeek Harness
+Launch the Windows portable executable, or run `npm ci` and `npm start` in this repository with Node.js 22 or 24. Drag Murasa to move her. Click a speech bubble to dismiss it. Right-click the tray icon to change the size, toggle **Always on Top** or **Notification Chime**, or quit.
 
-A frameless, transparent, always-on-top Electron desktop widget featuring animated TH17.5 chibi **Minamitsu Murasa** — napping on her anchor while idle and waking up with a nautical speech bubble & gentle ship-bell chime whenever Antigravity needs permission, asks a question, or finishes a job.
+### Connect Codex
 
-## How It Works
-- **Separate Antigravity Plugin (`captain-murasa-notifier`):** Bundled under `antigravity-plugin/captain-murasa-notifier/` so the UI theme plugin (`captain-murasa`) stays completely hook-free.
-- **DeepSeek Harness Plugin (`dsh-murasa-notifier`):** Zero-dependency host-side Cordis plugin bundled under `dsh-plugin/dsh-murasa-notifier/` that listens to `session/event` (`turn/start`, `approval/asked`, `approval/decided`, `tool/call` for `ask_user_question`, `tool/result`, `turn/end`) while ignoring historical replays and subagent turn ends.
-- **Multi-Source Zero-Port Bridge:** Writes atomic per-source status files under `~/.gemini/murasa-widget/sources/` (`antigravity.json`, `dsh.json`) so Antigravity and DeepSeek Harness can share one Murasa widget simultaneously—active sticky permission/question prompts always take priority, and the bubble shows which agent is calling. Also stays compatible with legacy `status.json` and `~/.captain-murasa/status.json`.
-- **Live States:**
-  - **Idle:** Sleepy Murasa napping on her anchor (`Z z z`, 4s whole-sine loop).
-  - **Working:** Awake waving/winking Murasa (*"Setting sail…"*).
-  - **Needs Permission / Input:** Energetic wave + gold pulsing bubble (*"I need permission!"*, *"Captain, I've got a question!"*).
-  - **Job's Done:** Celebratory waving/winking Murasa + jade bubble (*"Job's done!"*), then drifts back to sleep after ~18s.
-  - **Error:** Vermilion bubble (*"Hit a reef! Something errored."*).
+1. Make sure `node` is on your PATH and is version 18 or later. Open **Codex Notifications → Install or Update Notifications** in the tray menu. From the source directory you can also run `npm run install-codex`.
+2. Review the commands that point to `hooks/captain-murasa/notify.cjs` in **Settings → Hooks** or the Codex CLI's `/hooks` view. Trust the commands you want to enable and start a new local chat.
+3. Use **Codex Notifications → Test Completion Alert** to preview the bubble and chime. This checks the widget without sending a prompt.
 
-## Quick Start (macOS & Windows)
+**Upgrading from an earlier widget?** Quit the old process first. Run **Install or Update Notifications** again to replace the previously installed notification script with the English version.
 
-```bash
-# 1. Install dependencies
-npm install
+To disconnect the widget, use **Codex Notifications → Remove Notifications** or run `npm run uninstall-codex`, then restart Codex. This leaves the built-in pet in place.
 
-# 2. Install the Antigravity and/or DeepSeek Harness notifier plugins
-npm run install-plugin   # Antigravity
-npm run install-dsh      # DeepSeek Harness (desktop profile)
+| Event | Widget behavior |
+| --- | --- |
+| `UserPromptSubmit` | Wakes up with “Setting sail…” |
+| `PermissionRequest` | Shows “Approval needed” while you review the request in Codex |
+| `PreToolUse` | Shows “Quick question!” for supported input tools. Asynchronous questions get a timed alert. |
+| `PostToolUse` | Clears a matching tool's pending alert |
+| `PostModelRequest` | Reports a failed request and returns to work after a successful retry |
+| `Stop` | Shows “Turn complete!” and then goes back to sleep |
+| `Interrupt`, `SessionEnd` | Pauses or clears the current session |
 
-# 3. Launch the floating Murasa widget
-npm start
-```
+The widget only receives events supported by the local client. For example, Codex CLI 0.144.5 recognizes the first four events above and `Stop`. Plain questions in a text reply do not trigger an input alert. A completed turn means the reply ended. The widget does not verify the result. Working and waiting states expire after 20 minutes without a new event.
 
-- **Drag** Murasa anywhere on screen.
-- **Click** the speech bubble to dismiss it early.
-- **Right-click** Murasa (or use the macOS menu bar / Windows system tray icon) to bring her to front, change widget size (`Tiny` / `Mini` / `Small` / `Medium` / `Large`), toggle **Always on Top** or **Notification Chime**, or fire **Test Notifications**.
-- **Tray-Only Presence (macOS & Windows):** Hides from the macOS Dock and Windows taskbar (`skipTaskbar: true`), staying accessible from the menu bar / system tray. Includes the `v1.0.1` Windows transparent-frameless blur workaround (`maximizable: false`, `minimizable: false`, and `blur` background refresh for Electron 35's `electron#46882` title-bar bug) while keeping full drag & click interactivity.
+### Local data
 
-## Packaging Installers
+Setup merges commands into `$CODEX_HOME/hooks.json` and saves a timestamped backup before changing an existing file. It preserves `config.toml`, existing `notify` settings, and hook trust decisions.
 
-- **macOS (`.dmg` + `.zip`):**
-  ```bash
-  npm run dist:mac
-  ```
-- **Windows (`.exe` installer + portable `.exe`):**
-  ```bash
-  npm run dist:win
-  ```
-- **Both via GitHub Actions:** Push this repo to GitHub and run `.github/workflows/build.yml` (or tag `v1.0.0`) to download signed-ready macOS & Windows installers from Actions artifacts.
+Each matching event starts a short-lived Node.js process. It reads the event from standard input and writes a small status record under `~/.gemini/murasa-widget/sources/codex-*.json`. Records contain fixed notification text, timestamps, status flags, and hashed identifiers. The notifier never saves prompts, replies, command text, or working directories. It makes no network requests or approval decisions.
+
+### Other integrations
+
+The [Antigravity notifier](antigravity-plugin/captain-murasa-notifier) and [DeepSeek Harness notifier](dsh-plugin/dsh-murasa-notifier) can share the widget with Codex. Run `npm run install-plugin` for Antigravity or `npm run install-dsh` for the DeepSeek Harness desktop profile. You can also install them from the tray menu. Pending approval and input requests take priority over routine updates from other sessions.
+
+## Development
+
+| Command | Purpose |
+| --- | --- |
+| `npm ci` | Install the locked dependencies |
+| `npm start` | Run the Electron widget |
+| `npm test` | Run the Codex and DeepSeek Harness tests in isolated directories |
+| `npm run build:pet` | Rebuild the [pet files](codex-pet/captain-murasa) and validate 57 poses and 15 transparent cells in the 1536 × 1872 WebP |
+| `npm run dist:win` | Build the Windows x64 installer and portable app |
+| `npm run dist:mac` | Build macOS disk images and ZIPs for Apple silicon and Intel |
+
+The pet build writes only to the repository. The [GitHub Actions workflow](.github/workflows/build.yml) builds desktop packages on Windows and macOS. For this release, the Git tag is `v2712` and the npm package version is `2712.0.0`.
+
+See [Codex hooks](https://learn.chatgpt.com/docs/hooks), the [pet file format](https://github.com/openai/skills/blob/main/skills/.curated/hatch-pet/references/codex-pet-contract.md), and the [animation layout](https://github.com/openai/skills/blob/main/skills/.curated/hatch-pet/references/animation-rows.md).
+
+## Credits
+
+The character layers, original animation, and desktop widget come from Captain Murasa Widget 1.1.0, featuring Minamitsu Murasa from Touhou 17.5. This adaptation adds the Codex pet and notification integration. The original artwork belongs to its respective rights holders.

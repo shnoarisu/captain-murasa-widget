@@ -30,20 +30,20 @@ function update(event, previous, now) {
   const working = () => state('working', '', 0, activeMs);
   switch (name) {
     case 'UserPromptSubmit':
-      return state('working', '出航啦！', 2800, activeMs);
+      return state('working', 'Setting sail…', 2800, activeMs);
     case 'PreToolUse':
       if (!QUESTION.test(event.tool_name)) return null;
       // Async tools return immediately, before the person has answered.
       if (event.tool_name.endsWith('request_user_input_async')) {
-        return state('permission','船长，请回答',12000,16000,{detail:'请回到 Codex 查看问题',asyncQuestion:true});
+        return state('permission','Quick question!',12000,16000,{detail:'Reply in Codex',asyncQuestion:true});
       }
-      return state('permission', '船长，请回答', 0, activeMs, {
+      return state('permission', 'Quick question!', 0, activeMs, {
         sticky: true, tool, call: event.tool_use_id ? digest(event.tool_use_id) : undefined,
-        detail: '请回到 Codex 查看问题'
+        detail: 'Reply in Codex'
       });
     case 'PermissionRequest':
-      return state('permission', '船长，请确认', 0, activeMs, {
-        sticky: true, tool, detail: '请在 Codex 中审批'
+      return state('permission', 'Approval needed', 0, activeMs, {
+        sticky: true, tool, detail: 'Review in Codex'
       });
     case 'PostToolUse':
       if (old?.asyncQuestion) return null;
@@ -53,13 +53,13 @@ function update(event, previous, now) {
     case 'PostModelRequest':
       // A failed attempt may be retried. Don't present it as a failed turn.
       if (old?.sticky) return null;
-      if (event.status === 'failed') return state('error', '本次请求失败', 9000, 13000, {detail:'Codex 可能会重试'});
+      if (event.status === 'failed') return state('error', 'Request failed', 9000, 13000, {detail:'Codex may retry'});
       if (event.status === 'completed' && old?.state === 'error') return working();
       return null;
     case 'Stop':
-      return state('done', '本轮已完成', 14000, 18000, {terminal:true});
+      return state('done', 'Turn complete!', 14000, 18000, {terminal:true});
     case 'Interrupt':
-      return state('idle', '已暂停', 3000, 3000, {terminal:true});
+      return state('idle', 'Paused', 3000, 3000, {terminal:true});
     case 'SessionEnd':
       if (!old || old.terminal || old.state==='error') return null;
       return state('idle', '', 0, 1000, {terminal:true});

@@ -11,7 +11,7 @@ const isObject = x => x && typeof x==='object' && !Array.isArray(x);
 
 function read(file) {
   try {
-    if (!fs.lstatSync(file).isFile()) throw new Error('拒绝覆盖链接或目录 '+file);
+    if (!fs.lstatSync(file).isFile()) throw new Error('Cannot overwrite a link or directory at '+file);
     return fs.readFileSync(file,'utf8');
   } catch(e) { if (e.code==='ENOENT') return null; throw e; }
 }
@@ -19,14 +19,14 @@ function write(file, content, original) {
   const tmp=file+'.'+randomUUID()+'.tmp';
   try {
     fs.writeFileSync(tmp,content,{flag:'wx',mode:0o600});
-    if (read(file)!==original) throw new Error('文件已更改，请重试 '+file);
+    if (read(file)!==original) throw new Error('File changed during setup. Please try again with '+file);
     fs.renameSync(tmp,file);
   } finally { try {fs.unlinkSync(tmp)} catch {} }
 }
 function hookCommand(file) {
   // Quoting also covers spaces and non-ASCII Codex home paths.
   if (process.platform==='win32') {
-    if (/["\r\n%$!\x60]/.test(file)) throw new Error('请使用不含特殊字符的 CODEX_HOME 路径');
+    if (/["\r\n%$!\x60]/.test(file)) throw new Error('Use a CODEX_HOME path without quotes, line breaks, percent signs, dollar signs, exclamation marks or backticks.');
     return 'node "'+file.replaceAll('\\','/')+'"';
   }
   const quote=s=>"'"+s.replaceAll("'","'\\''")+"'";
@@ -41,19 +41,19 @@ function configure(install, home=process.env.CODEX_HOME || path.join(os.homedir(
   const script=path.join(home,'hooks','captain-murasa','notify.cjs');
   const original=read(file);
   const config=original===null ? {} : JSON.parse(original.replace(/^\uFEFF/,''));
-  if (!isObject(config) || ('hooks' in config && !isObject(config.hooks))) throw new Error('hooks.json 格式无效');
+  if (!isObject(config) || ('hooks' in config && !isObject(config.hooks))) throw new Error('Invalid hooks.json format.');
   const before=JSON.stringify(config);
   const contents=read(script);
-  if (contents!==null && !contents.startsWith(owns)) throw new Error('目录已有其他脚本，已保留 '+script);
+  if (contents!==null && !contents.startsWith(owns)) throw new Error('An unrelated script already exists. Left unchanged at '+script);
   if (install) {
     const v=execFileSync('node',['--version'],{encoding:'utf8',timeout:3000,windowsHide:true}).trim();
-    if (!(parseInt(v.slice(1))>=18)) throw new Error('请先安装 Node.js 18 或更高版本');
+    if (!(parseInt(v.slice(1))>=18)) throw new Error('Install Node.js 18 or later first.');
   }
   const command=hookCommand(script);
   const hooks=config.hooks || {};
   for (const event of events) {
     const groups=event in hooks ? hooks[event] : [];
-    if (!Array.isArray(groups) || groups.some(g=>!Array.isArray(g?.hooks))) throw new Error('无法合并 '+event);
+    if (!Array.isArray(groups) || groups.some(g=>!Array.isArray(g?.hooks))) throw new Error('Cannot merge hooks for '+event);
     const updated=[];
     let added=false;
     for (const group of groups) {
@@ -94,11 +94,11 @@ if (require.main===module) {
   try {
     const remove=process.argv[2]==='--remove';
     const result=configure(!remove);
-    if (result.backup) console.log('配置备份',result.backup);
+    if (result.backup) console.log('Backup saved to',result.backup);
     console.log(result.file);
-    console.log(remove?'已解除桌宠通知。重新打开 Codex 后生效。':'请在 Codex 设置 → Hooks 或 CLI /hooks 中审核村纱通知命令。');
+    console.log(remove?'Notifications removed. Restart Codex to apply the change.':'Review the Captain Murasa commands in Settings > Hooks or run /hooks in the Codex CLI.');
   } catch (e) {
-    console.error('无法配置村纱通知',e.message);
+    console.error('Could not configure Captain Murasa notifications.',e.message);
     process.exitCode=1;
   }
 }

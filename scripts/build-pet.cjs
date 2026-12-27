@@ -13,8 +13,8 @@ app.whenReady().then(async () => {
   fs.writeFileSync(path.join(out, 'spritesheet.webp'), Buffer.from(data.split(',')[1], 'base64'));
   const manifest = {
     id: 'captain-murasa',
-    displayName: '村纱水蜜',
-    description: '忙时掌舵，闲时抱着船锚打盹的小船长。',
+    displayName: 'Captain Murasa',
+    description: 'A little captain who takes the helm while you work and naps on her anchor when you rest.',
     spritesheetPath: 'spritesheet.webp'
   };
   fs.writeFileSync(path.join(out, 'pet.json'), JSON.stringify(manifest, null, 2)+'\n');
