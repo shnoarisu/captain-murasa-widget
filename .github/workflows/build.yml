@@ -22,8 +22,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install
-      - run: ${{ matrix.cmd }}
+      - run: npm ci
+      # Tagged builds should only upload artifacts to this workflow run.
+      - run: ${{ matrix.cmd }} -- --publish never
       - uses: actions/upload-artifact@v4
         with:
           name: captain-murasa-${{ matrix.os }}
